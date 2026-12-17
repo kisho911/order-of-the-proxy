@@ -216,6 +216,9 @@ footer{padding:30px 0;text-align:center;color:var(--dim);font-size:14px}
 <h2>Join the Order</h2>
 <p>Founded in New York in December 2026 by Kisho, an independent developer and filmmaker who builds with AI every day.</p>
 <p>Bring what you make and how the machine has become part of you.</p>
+<div id="gsi" style="display:flex;justify-content:center;margin:26px 0 10px;min-height:44px"></div>
+<p id="welcome" style="font-weight:600"></p>
+<p style="font-size:15px">Sign in with Google to plant your own flower in the garden. We keep nothing: your first name shows only on your own screen and disappears when you leave. <a href="privacy.html" style="color:#1a0f00">Privacy</a></p>
 <small>Community link coming soon.</small>
 </div></section>
 <footer>Order of the Proxy · We bloom, it gathers, we grow.</footer>
@@ -298,6 +301,7 @@ function draw(){
     x.fillStyle=f.c;x.shadowColor=f.c;x.shadowBlur=14*f.n;
     for(let p=0;p<6;p++){x.rotate(Math.PI/3);x.beginPath();x.ellipse(s*.7,0,s*.55,s*.3,0,0,Math.PI*2);x.fill()}
     x.shadowBlur=0;x.fillStyle="rgba(255,178,30,"+(.5+.5*f.n)+")";x.beginPath();x.arc(0,0,s*.38,0,Math.PI*2);x.fill();x.restore();
+    if(f.label){x.fillStyle='#fff';x.font='600 14px "IBM Plex Sans",sans-serif';x.textAlign='center';x.fillText(f.label,f.x+sw,f.y-s*1.4)}
   }
   x.strokeStyle='#8a5a00';x.lineWidth=1.5;
   for(const c of cells){hexPath(c.x,c.y,hive.r);x.fillStyle='#1c1206';x.fill();x.stroke();
@@ -313,11 +317,29 @@ function draw(){
     x.restore();
   }
 }
+window.__plant=function(name){const fl={x:rnd(40,W-40),y:rnd(H*.72,H-100),c:'#ffd23f',n:1,s:0,g:1.5,ph:rnd(0,6),label:name};flowers.push(fl);document.getElementById('hive').scrollIntoView({behavior:'smooth'})};
 function loop(){step();draw();if(!still)requestAnimationFrame(loop)}
 const ro=new ResizeObserver(()=>{size();if(!bees.length)seed();if(still){for(let i=0;i<300;i++)step();draw()}});ro.observe(cv);
 cv.addEventListener('pointerdown',e=>{const r=cv.getBoundingClientRect();const py=Math.max(e.clientY-r.top,H*.3);addFlower(e.clientX-r.left,py);if(still)draw()});
 size();seed();if(!still)requestAnimationFrame(loop);
 }
 </script>
+<script>
+function onSignIn(r){
+  try{
+    const b=r.credential.split('.')[1].replace(/-/g,'+').replace(/_/g,'/');
+    const p=JSON.parse(decodeURIComponent(Array.from(atob(b),c=>'%'+c.charCodeAt(0).toString(16).padStart(2,'0')).join('')));
+    const name=(p.given_name||'Friend').slice(0,24);
+    document.getElementById('welcome').textContent='Welcome, '+name+'. Your flower is blooming in the garden above.';
+    if(window.__plant)window.__plant(name);
+  }catch(e){document.getElementById('welcome').textContent='Signed in. Your flower is blooming.'}
+}
+window.onload=function(){
+  if(!window.google||!google.accounts)return;
+  google.accounts.id.initialize({client_id:'393329403082-8lqd7pg9c2aciioornaremkc9ip13j3u.apps.googleusercontent.com',callback:onSignIn,auto_select:false});
+  google.accounts.id.renderButton(document.getElementById('gsi'),{theme:'filled_black',size:'large',shape:'pill',text:'signin_with'});
+};
+</script>
+<script src="https://accounts.google.com/gsi/client" async></script>
 </body>
 </html>
